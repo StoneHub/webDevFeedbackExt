@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find duplicate literal feedbackTarget IDs; not a Swift parser or a coverage proof."""
+"""Find duplicate literal feedbackTarget IDs (including custom *FeedbackTarget wrappers); not a Swift parser or coverage proof."""
 import argparse
 import pathlib
 import re
@@ -7,11 +7,21 @@ import sys
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("source", type=pathlib.Path, help="Host Swift source directory or file")
+parser.add_argument(
+    "--modifier",
+    action="append",
+    default=None,
+    help="Exact modifier method name(s) to check (default: feedbackTarget and any *FeedbackTarget wrapper)",
+)
 args = parser.parse_args()
 if not args.source.exists():
     parser.error("source does not exist")
 files = [args.source] if args.source.is_file() else sorted(args.source.rglob("*.swift"))
-pattern = re.compile(r'\.feedbackTarget\s*\(\s*"([^"\n]*)"')
+if args.modifier:
+    escaped = "|".join(re.escape(name.lstrip(".")) for name in args.modifier)
+    pattern = re.compile(rf'\.(?:{escaped})\s*\(\s*"([^"\n]*)"')
+else:
+    pattern = re.compile(r'\.(?:feedbackTarget|[a-z][A-Za-z0-9_]*FeedbackTarget)\s*\(\s*"([^"\n]*)"')
 ids = {}
 count = 0
 for path in files:

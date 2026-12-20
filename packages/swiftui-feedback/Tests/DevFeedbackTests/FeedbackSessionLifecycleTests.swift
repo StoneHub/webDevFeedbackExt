@@ -215,6 +215,7 @@ final class FeedbackSessionLifecycleTests: XCTestCase {
         // Deferred snapshot runs after picking is cleared so the overlay is hidden first;
         // discarding an unsaved draft cleans up its temporary crop file.
         var pickingStatesDuringSnapshot: [Bool] = []
+        var onSnapshot: (() -> Void)?
         let deferredSession = FeedbackSession(
             appID: "test.v2",
             screen: "sources",
@@ -226,16 +227,19 @@ final class FeedbackSessionLifecycleTests: XCTestCase {
                 pickingStatesDuringSnapshot.append(probe?.session?.picking ?? true)
                 try? FileManager.default.createDirectory(at: dst.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try? Data([0x89, 0x50, 0x4E, 0x47]).write(to: dst)
+                onSnapshot?()
                 return true
             }
         )
         probe.session = deferredSession
         deferredSession.captureView = probe
 
+        let firstCrop = expectation(description: "first crop")
+        onSnapshot = { firstCrop.fulfill() }
         deferredSession.startPicking()
         deferredSession.captureRegion(CGRect(x: 10, y: 20, width: 100, height: 50), enclosing: target, appearance: "dark")
         XCTAssertFalse(deferredSession.picking, "Picking overlay must hide immediately before deferred snapshot")
-        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        wait(for: [firstCrop], timeout: 2.0)
         XCTAssertEqual(pickingStatesDuringSnapshot, [false])
         let unsavedCrop = try XCTUnwrap(deferredSession.draft?.screenshotPath)
         XCTAssertTrue(FileManager.default.fileExists(atPath: unsavedCrop))
@@ -243,8 +247,10 @@ final class FeedbackSessionLifecycleTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: unsavedCrop))
 
         // Saving preserves crop, Interact toggle keeps runRecords intact across screen changes.
+        let secondCrop = expectation(description: "second crop")
+        onSnapshot = { secondCrop.fulfill() }
         deferredSession.captureRegion(CGRect(x: 10, y: 20, width: 100, height: 50), enclosing: target, appearance: "dark")
-        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        wait(for: [secondCrop], timeout: 2.0)
         let savedCrop = try XCTUnwrap(deferredSession.draft?.screenshotPath)
         deferredSession.note = "Spacing too loose"
         deferredSession.saveAndContinue()
@@ -258,8 +264,10 @@ final class FeedbackSessionLifecycleTests: XCTestCase {
         deferredSession.updateScreen("frames")
         deferredSession.toggleInteracting()
         XCTAssertFalse(deferredSession.interacting)
+        let thirdCrop = expectation(description: "third crop")
+        onSnapshot = { thirdCrop.fulfill() }
         deferredSession.capture(FeedbackTarget(id: "frames.strip", label: "Filmstrip", file: "Frames.swift", line: 9), bounds: CGRect(x: 0, y: 0, width: 200, height: 40), appearance: "dark")
-        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        wait(for: [thirdCrop], timeout: 2.0)
         deferredSession.note = "Second screen note"
         deferredSession.saveAndContinue()
 

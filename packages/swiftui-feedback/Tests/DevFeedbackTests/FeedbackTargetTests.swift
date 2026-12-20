@@ -69,5 +69,75 @@ final class FeedbackTargetTests: XCTestCase {
         defer { window.close() }
         XCTAssertEqual(observed, ["row", "row.mode", "row.body"])
     }
+
+    func testHitStackOrdersSmallestToLargestAndSupportsParentCycling() throws {
+        let viewport = CGRect(x: 0, y: 0, width: 400, height: 300)
+        let card = try XCTUnwrap(VisibleFeedbackTarget(
+            id: UUID(),
+            target: FeedbackTarget(id: "card", label: "Card", file: "Card.swift", line: 10),
+            bounds: CGRect(x: 20, y: 20, width: 200, height: 120),
+            viewports: [viewport]
+        ))
+        let button = try XCTUnwrap(VisibleFeedbackTarget(
+            id: UUID(),
+            target: FeedbackTarget(id: "card.button", label: "Save", file: "Card.swift", line: 22),
+            bounds: CGRect(x: 40, y: 40, width: 60, height: 28),
+            viewports: [viewport]
+        ))
+        let point = CGPoint(x: 60, y: 50)
+        let stack = VisibleFeedbackTarget.hitStack(at: point, from: [card, button])
+        XCTAssertEqual(stack.map(\.target.id), ["card.button", "card"])
+        XCTAssertEqual(VisibleFeedbackTarget.pick(at: point, from: [card, button], depth: 0)?.target.id, "card.button")
+        XCTAssertEqual(VisibleFeedbackTarget.pick(at: point, from: [card, button], depth: 1)?.target.id, "card")
+        XCTAssertEqual(VisibleFeedbackTarget.wrappedDepth(1, delta: 1, count: 2), 0)
+        XCTAssertEqual(VisibleFeedbackTarget.wrappedDepth(0, delta: -1, count: 2), 1)
+        XCTAssertEqual(VisibleFeedbackTarget.pick(at: point, from: [card, button], depth: 2)?.target.id, "card.button")
+
+        let marquee = CGRect(x: 110, y: 60, width: 80, height: 50)
+        XCTAssertEqual(VisibleFeedbackTarget.enclosing(for: marquee, from: [card, button])?.target.id, "card")
+    }
+
+    @MainActor
+    func testKeyMonitorScopesWindowIgnoresRepeatsAndPassesInteractKeysThrough() {
+        // Other window or key repeat never intercepted.
+        XCTAssertNil(FeedbackKeyMonitor.route(
+            keyCode: 48, modifiers: [], isRepeat: false, sameWindow: false,
+            isActive: true, isInteracting: false, firstResponderIsText: false, firstResponderIsControl: false
+        ))
+        XCTAssertNil(FeedbackKeyMonitor.route(
+            keyCode: 49, modifiers: [], isRepeat: true, sameWindow: true,
+            isActive: true, isInteracting: false, firstResponderIsText: false, firstResponderIsControl: false
+        ))
+        // Pick mode: Tab cycles, Shift+Tab reverses, Space toggles Interact, Esc stops.
+        XCTAssertEqual(FeedbackKeyMonitor.route(
+            keyCode: 48, modifiers: [], isRepeat: false, sameWindow: true,
+            isActive: true, isInteracting: false, firstResponderIsText: false, firstResponderIsControl: false
+        ), .cycleStack(reverse: false))
+        XCTAssertEqual(FeedbackKeyMonitor.route(
+            keyCode: 48, modifiers: [.shift], isRepeat: false, sameWindow: true,
+            isActive: true, isInteracting: false, firstResponderIsText: false, firstResponderIsControl: false
+        ), .cycleStack(reverse: true))
+        XCTAssertEqual(FeedbackKeyMonitor.route(
+            keyCode: 49, modifiers: [], isRepeat: false, sameWindow: true,
+            isActive: true, isInteracting: false, firstResponderIsText: false, firstResponderIsControl: false
+        ), .toggleInteracting)
+        // Interact mode: Tab passes through; Space passes through for text fields and controls.
+        XCTAssertNil(FeedbackKeyMonitor.route(
+            keyCode: 48, modifiers: [], isRepeat: false, sameWindow: true,
+            isActive: true, isInteracting: true, firstResponderIsText: false, firstResponderIsControl: false
+        ))
+        XCTAssertNil(FeedbackKeyMonitor.route(
+            keyCode: 49, modifiers: [], isRepeat: false, sameWindow: true,
+            isActive: true, isInteracting: true, firstResponderIsText: true, firstResponderIsControl: false
+        ))
+        XCTAssertNil(FeedbackKeyMonitor.route(
+            keyCode: 49, modifiers: [], isRepeat: false, sameWindow: true,
+            isActive: true, isInteracting: true, firstResponderIsText: false, firstResponderIsControl: true
+        ))
+        XCTAssertEqual(FeedbackKeyMonitor.route(
+            keyCode: 49, modifiers: [], isRepeat: false, sameWindow: true,
+            isActive: true, isInteracting: true, firstResponderIsText: false, firstResponderIsControl: false
+        ), .toggleInteracting)
+    }
 }
 #endif

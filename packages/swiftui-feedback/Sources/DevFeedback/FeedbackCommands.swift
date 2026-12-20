@@ -41,8 +41,12 @@ public struct FeedbackCommands: Commands {
             }
             .keyboardShortcut("f", modifiers: [.command, .option, .shift])
             .disabled(session == nil)
-            Button("Captures for This Screen…") { session?.showCaptures() }
+
+            Button("Captures…") { session?.showCaptures() }
                 .disabled(session == nil)
+
+            Button("Copy Feedback Session") { session?.copySession() }
+                .disabled(session?.runRecords.isEmpty ?? true)
         }
         #else
         CommandGroup(after: .help) {}

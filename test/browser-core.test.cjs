@@ -76,7 +76,7 @@ test('Capture Record seam builds a canonical Element record', () => {
 test('Capture Record seam builds a Region/PDF record with evidence', () => {
   const record = pageCapture.createRegionRecord({
     id: 'region-capture-1',
-    pageUrl: 'file:///Users/monroe/Documents/brief.pdf',
+    pageUrl: 'file:///Users/someone/Documents/brief.pdf',
     pageTitle: 'brief.pdf',
     viewportRect: { x: 12, y: 18, width: 440, height: 280 },
     devicePixelRatio: 2,
@@ -90,12 +90,12 @@ test('Capture Record seam builds a Region/PDF record with evidence', () => {
     }],
     acceptance: ['The page heading aligns with the body copy'],
     pageContext: {
-      url: 'file:///Users/monroe/Documents/brief.pdf',
+      url: 'file:///Users/someone/Documents/brief.pdf',
       title: 'brief.pdf',
       viewport: { width: 1280, height: 800, scrollY: 10 }
     },
     tabContext: {
-      url: 'file:///Users/monroe/Documents/brief.pdf',
+      url: 'file:///Users/someone/Documents/brief.pdf',
       title: 'brief.pdf'
     },
     note: 'Align the page heading',

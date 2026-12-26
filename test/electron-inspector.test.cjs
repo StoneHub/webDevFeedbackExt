@@ -421,7 +421,7 @@ test('main installer validates Element drafts, stores History, and prepares an e
   const event = { sender: webContents, senderFrame: webContents.mainFrame };
   const saved = await handlers.get('dev-feedback-electron:capture-element')(event, {
     selector: 'button[data-action="build"]',
-    pageUrl: 'file:///Users/monroe/private/project.scad',
+    pageUrl: 'file:///Users/someone/private/project.scad',
     pageTitle: 'private project',
     elementInfo: {
       tag: 'button',
@@ -452,7 +452,7 @@ test('main installer validates Element drafts, stores History, and prepares an e
   });
   assert.deepEqual(saved.record.elementInfo.geometry, { x: 20, y: 30, width: 120, height: 44 });
   assert.equal(saved.record.elementInfo.surroundingText, '');
-  assert.equal(JSON.stringify(saved.record).includes('/Users/monroe'), false);
+  assert.equal(JSON.stringify(saved.record).includes('/Users/someone'), false);
   assert.equal(JSON.stringify(saved.record).includes('private terminal output'), false);
 
   const historyPath = path.join(userDataRoot, 'dev-feedback-electron', 'forge3d-history.json');

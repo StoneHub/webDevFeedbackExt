@@ -61,7 +61,7 @@ Verified live:
 - Release ZIP SHA-256: `248b249a6821dfcafe728726ecdb51c4f52e76e652fddb2a9f5e75a7d984f038`. The attached checksum and passing acceptance report agree. All 19 extracted file hashes match the report.
 - Published Store CRX SHA-256: `79d1646d0f478873fbd291b90b40b7651c6008e0238a9d91625524567b620e4a`. All 18 non-manifest release files match byte-for-byte. The manifest matches after removing Google's added `update_url`; Google also supplies `_metadata/verified_contents.json`.
 - The working checkout also declares 1.8.0 but differs from the released files in 14 places. Do not describe the checkout as the exact released build or upload it as this listing refresh.
-- Native Edge UI confirms an enabled unpacked v1.8.0, ID `fnmbjammjfpnjephkchgpkeehoehiell`, loaded from `/Users/monroe/Developer/GitRepos/webDevFeedbackExt`. It therefore uses the development checkout, which differs from the exact release. The Store extension ID is distinct; installing it will not migrate the development copy's local notes.
+- Native Edge UI confirms an enabled unpacked v1.8.0, ID `fnmbjammjfpnjephkchgpkeehoehiell`, loaded from a local `webDevFeedbackExt` checkout. It therefore uses the development checkout, which differs from the exact release. The Store extension ID is distinct; installing it will not migrate the development copy's local notes.
 
 Saved on the dashboard, with “Item saved.” readback:
 

@@ -6,12 +6,16 @@ on:
       - 'packages/swiftui-feedback/**'
       - 'plugins/swiftui-feedback/**'
       - '.github/workflows/swiftui.yml'
+      - '!**/*.md'
+      - '!**/docs/**'
   push:
     branches: [main]
     paths:
       - 'packages/swiftui-feedback/**'
       - 'plugins/swiftui-feedback/**'
       - '.github/workflows/swiftui.yml'
+      - '!**/*.md'
+      - '!**/docs/**'
 
 permissions:
   contents: read
